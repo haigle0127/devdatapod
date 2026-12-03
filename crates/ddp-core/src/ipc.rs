@@ -60,6 +60,11 @@ impl Drop for Guard {
         // file disappears, so a relaunch does not ping a half-closed socket.
         std::thread::sleep(ACCEPT_POLL);
         self.listener = None;
+        // A fast relaunch may already have claimed the lock by the time this guard drops.
+        // Never delete a lock that now belongs to the new owner.
+        if read_lock_owner(&self.lock_path) != Some(std::process::id()) {
+            return;
+        }
         let _ = fs::remove_file(&self.lock_path);
         if let Ok(file) = OpenOptions::new().write(true).open(&self.lock_path) {
             let _ = file.set_len(0);
@@ -77,15 +82,20 @@ pub fn acquire(paths: &Paths, ipc_port: u16) -> Result<Guard, ()> {
     // holds the port, so the lock file gets the final say.
     let mut listener: Option<TcpListener> = None;
     let mut port = 0u16;
+    let mut bound_ours = false;
     if ipc_port > 0 {
         match TcpListener::bind(("127.0.0.1", ipc_port)) {
             Ok(bound) => {
                 let _ = bound.set_nonblocking(true);
                 listener = Some(bound);
                 port = ipc_port;
+                bound_ours = true;
             }
             Err(_) => {
                 if ping(ipc_port) {
+                    log::info(&format!(
+                        "ipc: panel already listening on 127.0.0.1:{ipc_port}; asking it to show"
+                    ));
                     return Err(());
                 }
                 log::warn(&format!(
@@ -95,10 +105,27 @@ pub fn acquire(paths: &Paths, ipc_port: u16) -> Result<Guard, ()> {
         }
     }
 
-    if let Some(owner) = read_lock_owner(&lock_path) {
-        if owner != std::process::id() && process_alive(owner) {
-            // No channel to ping, but the owner is genuinely running.
-            return Err(());
+    // The socket is the authority (see the module docs). The lock file is only a hint
+    // written by whoever owned the socket *last*: Windows reuses PIDs, so a PID left by a
+    // crashed panel often belongs to an unrelated process after a reboot. Trusting that
+    // number here made every launch after a crash say "another instance is running" and
+    // exit without a window until the reused PID happened to die. If we hold the socket,
+    // no other panel can be running -- overwrite the stale entry and carry on.
+    if !bound_ours {
+        if let Some(owner) = read_lock_owner(&lock_path) {
+            if owner != std::process::id() && process_is_panel(owner) {
+                // A real panel from this install still owns the lock, even if its socket
+                // could not be reached right now.
+                log::warn(&format!(
+                    "ipc: lock names live panel pid {owner}; another instance owns this install"
+                ));
+                return Err(());
+            }
+            if owner != std::process::id() {
+                log::warn(&format!(
+                    "ipc: ignoring stale lock entry pid {owner} (not this panel)"
+                ));
+            }
         }
     }
 
@@ -177,33 +204,60 @@ fn read_lock_owner(lock_path: &Path) -> Option<u32> {
 }
 
 #[cfg(windows)]
-fn process_alive(pid: u32) -> bool {
+fn process_image(pid: u32) -> Option<PathBuf> {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{
-        GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
     };
 
-    // windows-sys 0.61 does not export the STILL_ACTIVE constant.
-    const STILL_ACTIVE: u32 = 259;
     if pid == 0 {
-        return false;
+        return None;
     }
     let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
     if handle.is_null() {
-        return false;
+        return None;
     }
-    let mut code: u32 = 0;
-    let ok = unsafe { GetExitCodeProcess(handle, &mut code) };
+    let mut buffer = [0u16; 4096];
+    let mut chars = buffer.len() as u32;
+    let ok = unsafe { QueryFullProcessImageNameW(handle, 0, buffer.as_mut_ptr(), &mut chars) };
     unsafe { CloseHandle(handle) };
-    ok != 0 && code == STILL_ACTIVE
+    if ok == 0 {
+        return None;
+    }
+    Some(PathBuf::from(String::from_utf16_lossy(
+        &buffer[..chars as usize],
+    )))
 }
 
 #[cfg(not(windows))]
-fn process_alive(pid: u32) -> bool {
+fn process_image(pid: u32) -> Option<PathBuf> {
     if pid == 0 {
-        return false;
+        return None;
     }
-    Path::new(&format!("/proc/{pid}")).exists()
+    std::fs::read_link(format!("/proc/{pid}/exe")).ok()
+}
+
+/// A PID alone is not an identity: Windows reuses them within a session. Only a process
+/// running the very same executable counts as a live panel for a stale lock entry.
+fn process_is_panel(pid: u32) -> bool {
+    let Some(image) = process_image(pid) else {
+        return false;
+    };
+    let Some(own) = std::env::current_exe().ok() else {
+        return false;
+    };
+    fn normalized(path: &Path) -> String {
+        let mut text = path.to_string_lossy().replace('\\', "/");
+        if let Some(stripped) = text.strip_prefix("//?/") {
+            text = stripped.to_string();
+        }
+        #[cfg(windows)]
+        {
+            text = text.to_lowercase();
+        }
+        text
+    }
+    normalized(&image) == normalized(&own)
 }
 
 /// Paths used by the panel's own Adminer/api servers, resolved from ports.json for the UI.

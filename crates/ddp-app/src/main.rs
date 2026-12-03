@@ -274,20 +274,12 @@ fn main() {
         }
     }
 
-    // Kill whatever a crashed predecessor left behind (job object covers the normal path).
-    let (killed, report) = ddp_core::orphan::sweep_install_root(paths.root());
-    for line in report {
-        ddp_core::log::warn(&line);
-    }
-    if killed > 0 {
-        ddp_core::log::warn(&format!("orphan sweep: killed {killed} leftover process(es)"));
-    }
-
+    // The engine actor sweeps orphans in the background (run_actor). Doing it here too
+    // blocked the window from appearing on cold starts, which is exactly when the sweep
+    // is slowest (many processes + antivirus scanning). One sweep is enough.
     let engine = ddp_core::engine::Engine::spawn(paths);
     let _ = state::ENGINE.set(engine);
     ddp_core::log::info("engine actor started");
-
-    setup_tray();
 
     let mut config = Config::new()
         .with_window(
@@ -312,6 +304,10 @@ fn App() -> Element {
     let mut app = use_context::<AppState>();
 
     use_hook(move || {
+        // dioxus-desktop installs its own global tray event handlers while the app is
+        // being created, overwriting anything registered from main() before launch.
+        // Register ours afterwards so the tray button and 显示面板/退出 menu work.
+        setup_tray();
         app.reload_sites();
     });
 
@@ -433,6 +429,11 @@ fn handle_message(app: &mut AppState, message: WorkerMessage) {
 
 fn show_window() {
     let window = dioxus::desktop::window();
+    ddp_core::log::info(&format!(
+        "ui: activation received, showing window (was visible={}, minimized={})",
+        window.is_visible(),
+        window.is_minimized()
+    ));
     window.set_minimized(false);
     window.set_visible(true);
     let _ = window.webview.focus();
