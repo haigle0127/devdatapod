@@ -5,8 +5,8 @@
 fn main() {
     let mut resource = winres::WindowsResource::new();
     resource.set_icon("assets/logo.ico");
-    // File properties -> Details: 2.0.0.0.
-    let version: u64 = 2 << 48;
+    // File properties -> Details: 2.1.0.0.
+    let version: u64 = (2 << 48) | (1 << 32);
     resource.set_version_info(winres::VersionInfo::FILEVERSION, version);
     resource.set_version_info(winres::VersionInfo::PRODUCTVERSION, version);
     resource.set("ProductName", "devdatapod");

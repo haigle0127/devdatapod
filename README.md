@@ -1,7 +1,7 @@
 # devdatapod
 
 本地开发服务面板：**nginx / MySQL(MariaDB) / Redis 多版本共存、一键启停、端口只绑 127.0.0.1**。
-Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.0.0）；原 Qt6/C++ 实现（v1.0.x）完整归档在
+Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.1.0）；原 Qt6/C++ 实现（v1.0.x）完整归档在
 **`qt` 分支** 供对照。
 
 分发形态是 Inno Setup 安装包；应用本体保持绿色特性：**全相对路径、不写注册表、不写死绝对路径、
@@ -45,7 +45,7 @@ Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.0.0）；原 Qt6/
 # 调试构建 + 118 项自检
 powershell -File scripts/build.ps1
 
-# 发布构建 + 118 项自检 + 出安装包（dist\DevDataPod-v2.0.0-Windows.exe）
+# 发布构建 + 118 项自检 + 出安装包（dist\DevDataPod-v2.1.0-Windows.exe）
 powershell -File scripts/build.ps1 -Release
 
 # 开发运行（DEVDATAPOD_ROOT 指到仓库根，数据落仓库 data/，不进 target/）
@@ -101,7 +101,7 @@ ddp-cli --run redis-3.0.504
 
 | 分支 | 内容 |
 |---|---|
-| `main` | 当前 Rust + Dioxus 实现（v2.0.0） |
+| `main` | 当前 Rust + Dioxus 实现（v2.1.0） |
 | `qt` | 原 Qt6/C++ 实现（v1.0.1），只读归档，供对照行为细节 |
 
 ## 常见问题

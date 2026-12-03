@@ -1,11 +1,11 @@
-﻿; devdatapod 2.0.0 安装包脚本（Inno Setup 6）
+﻿; devdatapod 2.1.0 安装包脚本（Inno Setup 6）
 ; 发布命名约定：Release tag = v<版本>，安装包资产 = DevDataPod-v<版本>-Windows.exe
 ; 便携版资产 = DevDataPod-v<版本>-Windows-portable.exe
 ; 设置页「检查更新」按这个约定从 releases/latest 里抠版本号。
-; 与 1.0.x 共用同一个 AppId，装 2.0.0 会原地升级已安装的 1.0.x（保留其安装目录）。
+; 与 1.0.x 共用同一个 AppId，装 2.1.0 会原地升级已安装的 1.0.x/2.0.x（保留其安装目录）。
 
 #define MyAppName "devdatapod"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.1.0"
 #define MyAppPublisher "devdatapod contributors"
 #define MyAppExeName "devdatapod.exe"
 #define RepoRoot "D:\code\devdatapod"

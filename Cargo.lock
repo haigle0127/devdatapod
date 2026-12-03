@@ -670,7 +670,7 @@ checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
 name = "ddp-app"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "chrono",
  "ddp-core",
@@ -685,7 +685,7 @@ dependencies = [
 
 [[package]]
 name = "ddp-cli"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "ddp-core",
  "serde_json",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "ddp-core"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "chrono",
  "serde",
