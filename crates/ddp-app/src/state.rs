@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use ddp_core::engine::{Engine, Snapshot};
+use ddp_core::instance::RunState;
 use ddp_core::paths::Paths;
 use ddp_core::sites::Site;
 use dioxus::prelude::*;
@@ -90,6 +91,15 @@ pub struct Toast {
     pub text: String,
     pub error: bool,
     /// `chrono::Local::now().timestamp()`; the poll loop hides the toast after a while.
+    pub created: i64,
+}
+
+/// An optimistic switch position: the user clicked, the engine has not confirmed yet.
+/// `target_on = true` means "asked to start", `false` means "asked to stop".
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PendingToggle {
+    pub target_on: bool,
+    /// `chrono::Local::now().timestamp()`; the poll loop drops entries that never settle.
     pub created: i64,
 }
 
@@ -181,6 +191,8 @@ pub struct AppState {
     pub sys: Signal<SysView>,
     pub log_text: Signal<String>,
     pub busy: Signal<Vec<(String, i64)>>,
+    /// Optimistic start/stop switch positions keyed by instance id.
+    pub pending: Signal<HashMap<String, PendingToggle>>,
     pub dialog: Signal<Option<Dialog>>,
     pub toast: Signal<Option<Toast>>,
     pub settings: Signal<SettingsView>,
@@ -201,6 +213,7 @@ impl AppState {
             sys: Signal::new(SysView::default()),
             log_text: Signal::new(String::new()),
             busy: Signal::new(Vec::new()),
+            pending: Signal::new(HashMap::new()),
             dialog: Signal::new(None),
             toast: Signal::new(None),
             settings: Signal::new(load_settings()),
@@ -225,6 +238,46 @@ impl AppState {
 
     pub fn clear_busy(&mut self, id: &str) {
         self.busy.write().retain(|(item, _)| item != id);
+    }
+
+    /// The optimistic target the user clicked, if the engine has not confirmed it yet.
+    pub fn pending_target(&self, id: &str) -> Option<bool> {
+        self.pending.read().get(id).map(|pending| pending.target_on)
+    }
+
+    pub fn set_pending(&mut self, id: &str, target_on: bool) {
+        self.pending.write().insert(
+            id.to_string(),
+            PendingToggle {
+                target_on,
+                created: chrono::Local::now().timestamp(),
+            },
+        );
+    }
+
+    pub fn clear_pending(&mut self, id: &str) {
+        self.pending.write().remove(id);
+    }
+
+    /// Keep an optimistic switch position until the engine reports a matching state, then
+    /// hand control back to the snapshot. A command that never settles (crashed process,
+    /// lost worker) is dropped after 60s so the switch cannot stay wrong forever.
+    pub fn reconcile_pending(&mut self, snapshot: &Snapshot) {
+        let now = chrono::Local::now().timestamp();
+        self.pending.write().retain(|id, pending| {
+            if now - pending.created > 60 {
+                return false;
+            }
+            let Some(row) = snapshot.rows.iter().find(|row| &row.instance.id == id) else {
+                return false;
+            };
+            let settled = if pending.target_on {
+                matches!(row.state, RunState::Running | RunState::Starting)
+            } else {
+                matches!(row.state, RunState::Stopped | RunState::Idle | RunState::Crashed)
+            };
+            !settled
+        });
     }
 
     /// Safety net: a worker that panicked before reporting back would otherwise leave the
@@ -290,6 +343,14 @@ impl AppState {
 /// Run an engine command on a worker thread; the result comes back as a `WorkerMessage`.
 pub fn engine_action(mut app: AppState, id: &str, verb: &str, action: Action) {
     app.mark_busy(id);
+    // Move the switch immediately; `reconcile_pending` keeps it there once the engine
+    // confirms, and `handle_message` flips it back if the command fails. Restart is not a
+    // toggle: the switch already shows "on", so it stays snapshot-driven.
+    match &action {
+        Action::Start(_) => app.set_pending(id, true),
+        Action::Stop(_) => app.set_pending(id, false),
+        _ => {}
+    }
     let id_string = id.to_string();
     let verb = verb.to_string();
     std::thread::spawn(move || {

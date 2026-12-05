@@ -316,6 +316,8 @@ fn App() -> Element {
         loop {
             // Engine snapshot drives rows, ports, readiness.
             let snapshot = state::engine().snapshot();
+            // Drop optimistic switch positions the snapshot now agrees with.
+            app.reconcile_pending(&snapshot);
             app.snapshot.set(snapshot);
 
             // Machine counters (CPU is a delta, so sample on a steady cadence).
@@ -411,6 +413,8 @@ fn handle_message(app: &mut AppState, message: WorkerMessage) {
             if message.ok {
                 app.toast(message.text);
             } else {
+                // The command failed: put the switch back where the snapshot says it is.
+                app.clear_pending(&id);
                 app.problem(message.text);
             }
         }

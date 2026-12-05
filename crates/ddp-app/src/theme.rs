@@ -148,9 +148,11 @@ input, select, textarea { font: inherit; }
 
 .switch { width: 38px; height: 21px; flex: 0 0 38px; border-radius: 11px; background: #D8D2C4; position: relative; transition: background .18s ease; }
 .switch.on { background: var(--accent); }
+.switch.pending { opacity: .8; cursor: progress; }
 .switch.locked { opacity: .55; cursor: default; }
 .switch .knob { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: left .18s ease; box-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
 .switch.on .knob { left: 19px; }
+.switch.pending .knob { animation: pulse 1.2s ease-in-out infinite; }
 .icon-btn { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); }
 .icon-btn:hover { background: var(--surface); color: var(--accent); }
 .icon-btn:disabled { opacity: .35; cursor: default; }

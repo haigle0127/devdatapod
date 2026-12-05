@@ -57,10 +57,19 @@ fn ServiceRowComp(row: Row) -> Element {
     let name = row.instance.display_name();
     let busy = app.is_busy(&id);
     let state = row.state;
+    // While a start/stop is in flight the switch shows the clicked position, not the
+    // (up to 1.5s stale) snapshot, so the button reacts the moment it is pressed.
+    let pending = app.pending_target(&id);
     let transitioning = matches!(state, RunState::Starting | RunState::Switching);
     let locked = busy || transitioning;
-    let switch_on = matches!(state, RunState::Running | RunState::Starting);
-    let dot = crate::theme::state_key(state);
+    let switch_on = pending.unwrap_or(matches!(state, RunState::Running | RunState::Starting));
+    let switch_class = match (switch_on, pending.is_some()) {
+        (true, true) => "switch on pending",
+        (true, false) => "switch on",
+        (false, true) => "switch pending",
+        (false, false) => "switch",
+    };
+    let dot = if pending.is_some() { "starting" } else { crate::theme::state_key(state) };
     let role_badge = if row.instance.is_default { "badge default" } else { "badge secondary" };
     let role_text = row.instance.role_label();
     let port_text = if row.port > 0 { format!("端口 {}", row.port) } else { String::new() };
@@ -97,7 +106,7 @@ fn ServiceRowComp(row: Row) -> Element {
                 span { class: "icon-btn", title: "当前默认实例", Icon { name: "star", size: 15 } }
             }
             button {
-                class: if switch_on { "switch on" } else { "switch" },
+                class: "{switch_class}",
                 disabled: locked,
                 title: if switch_on { "停止" } else { "启动" },
                 onclick: move |_| {
@@ -138,7 +147,13 @@ pub fn HomePage() -> Element {
     let tab = *app.home_tab.read();
     let _sys = app.sys.read().clone();
     let rows = snapshot.rows.clone();
-    let running = rows.iter().filter(|row| row.state == RunState::Running).count();
+    let running = rows
+        .iter()
+        .filter(|row| {
+            app.pending_target(&row.instance.id)
+                .unwrap_or(row.state == RunState::Running)
+        })
+        .count();
 
     let tab_button = |target: HomeTab, icon: &'static str, label: &'static str| {
         let active = tab == target;

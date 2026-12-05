@@ -103,7 +103,14 @@ pub fn StatusBar() -> Element {
     let app = use_context::<AppState>();
     let snapshot = app.snapshot.read().clone();
     let version = app.version.read().clone();
-    let running = snapshot.rows.iter().filter(|row| row.state == ddp_core::instance::RunState::Running).count();
+    let running = snapshot
+        .rows
+        .iter()
+        .filter(|row| {
+            app.pending_target(&row.instance.id)
+                .unwrap_or(row.state == ddp_core::instance::RunState::Running)
+        })
+        .count();
     let busy = !app.busy.read().is_empty();
     let (dot_class, chip_text) = if !snapshot.ready {
         ("crashed", "引擎不可用")
