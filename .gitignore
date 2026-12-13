@@ -46,3 +46,14 @@ __pycache__/
 
 # Scratch space for local debugging artifacts (screenshots, pid files).
 .tmp/
+
+# MSIX packaging staging and the screenshot demo root (copied service binaries).
+store/msix/staging/
+store/screenshots/demo-root/
+
+# Regenerable artwork: store/msix/make-assets.ps1 rebuilds these from logo.ico on every
+# build-msix.ps1 run. Keep them out of git; commit only the scripts and the source logo.
+store/msix/Assets/
+store/assets/
+
+# Published GitHub Pages site copies its images into docs/assets/ (those ARE committed).

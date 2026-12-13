@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>devdatapod — 绿色便携的本地开发服务面板</title>
+  <meta name="description" content="devdatapod 是本地开发服务面板：Nginx、MySQL/MariaDB、Redis 多版本共存，一键启停，端口只绑 127.0.0.1，数据全在本地。">
+  <style>
+    :root {
+      --accent: #6C5CE7; --accent-2: #A78BFA; --ink: #262040;
+      --muted: #6F6985; --bg: #F7F4EC; --card: #fff; --line: #E8E2D3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink); line-height: 1.7;
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    header { background: #2A2450; color: #fff; padding: 14px 0; }
+    header .wrap { display: flex; align-items: center; gap: 12px; }
+    header img { width: 34px; height: 34px; }
+    header strong { font-size: 17px; }
+    header nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+    header nav a { color: #B7B1D6; }
+
+    .hero { padding: 70px 0 48px; text-align: center; }
+    .hero img.logo { width: 88px; height: 88px; }
+    .hero h1 { font-size: 40px; margin: 14px 0 6px; letter-spacing: -.5px; }
+    .hero .tagline { color: var(--muted); font-size: 17px; margin-bottom: 8px; }
+    .hero .note { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 11px 22px; border-radius: 10px; font-size: 15px;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent);
+    }
+    .btn:hover { text-decoration: none; background: #5b4bd0; }
+    .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .btn.ghost:hover { background: #fff; }
+
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 16px; padding: 20px 0 56px; }
+    .feature { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    .feature h3 { margin: 0 0 6px; font-size: 16px; }
+    .feature p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .shots { padding: 10px 0 64px; }
+    .shots h2 { font-size: 24px; text-align: center; margin-bottom: 6px; }
+    .shots .hint { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .shot { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 20px; }
+    .shot img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    .shot p { margin: 10px 4px 4px; font-size: 14px; color: var(--muted); }
+
+    footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 30px; }
+      header nav { gap: 12px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="assets/logo.png" alt="devdatapod logo">
+      <strong>devdatapod</strong>
+      <nav>
+        <a href="#features">功能</a>
+        <a href="#screenshots">截图</a>
+        <a href="privacy.html">隐私政策</a>
+        <a href="https://github.com/haigle0127/devdatapod">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <img class="logo" src="assets/logo.png" alt="devdatapod">
+      <h1>devdatapod</h1>
+      <p class="tagline">绿色便携的本地开发服务面板 —— Nginx / MySQL / MariaDB / Redis 多版本共存，一键启停。</p>
+      <p class="note">端口只绑 127.0.0.1 · 数据全部保存在本机 · Windows 先行</p>
+      <div class="buttons">
+        <a class="btn" href="https://github.com/haigle0127/devdatapod/releases">下载最新版</a>
+        <a class="btn ghost" href="https://github.com/haigle0127/devdatapod">查看源码</a>
+        <a class="btn ghost" href="privacy.html">隐私政策</a>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="feature"><h3>多版本共存</h3><p>同类组件可装多个版本，每个版本独立数据目录；每类只有一个默认实例占用规范端口，其余自动使用 30000–32000 高端口。</p></div>
+      <div class="feature"><h3>一键启停</h3><p>启动、重启、停止与切换默认实例都有状态反馈；切换默认是带回滚的事务，失败会自动恢复旧实例。</p></div>
+      <div class="feature"><h3>本地虚拟站点</h3><p>按域名创建站点，自动生成 nginx 托管块与 WWW 占位页；用户手改的配置不会被覆盖。</p></div>
+      <div class="feature"><h3>端口只绑本机</h3><p>除默认实例的 80/3306/6379 外，面板与服务端口全部落在 30000–32000 且只绑定 127.0.0.1。</p></div>
+      <div class="feature"><h3>运行状态一屏看</h3><p>CPU / 内存仪表、处理器拓扑、系统信息、实时日志与站点列表集中在四个页面里。</p></div>
+      <div class="feature"><h3>托盘与单实例</h3><p>关窗只最小化到托盘；重复启动会唤醒已有窗口，不会开出第二个面板。</p></div>
+    </section>
+
+    <section class="shots" id="screenshots">
+      <h2>界面预览</h2>
+      <p class="hint">以下截图来自真实应用（v2.1.0）。</p>
+      <div class="shot"><img src="assets/screenshot-home.png" alt="首页：服务套件与运行状态"><p>首页 · 服务套件、端口、启停开关与运行状态</p></div>
+      <div class="shot"><img src="assets/screenshot-sites.png" alt="网站页面"><p>网站 · 本地虚拟站点与端口</p></div>
+      <div class="shot"><img src="assets/screenshot-software.png" alt="软件管理页面"><p>软件管理 · 按需下载安装组件</p></div>
+      <div class="shot"><img src="assets/screenshot-settings.png" alt="设置页面"><p>设置 · 自动重启、托盘行为与检查更新</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 devdatapod contributors</span>
+      <span>
+        <a href="https://github.com/haigle0127/devdatapod">GitHub</a> ·
+        <a href="https://github.com/haigle0127/devdatapod/releases">Releases</a> ·
+        <a href="privacy.html">隐私政策</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,9 +1,24 @@
 use std::path::{Path, PathBuf};
 
+/// True when the executable sits inside an MSIX package root (`...\WindowsApps\...`).
+/// That directory is read-only, so writable state must live elsewhere.
+fn is_packaged_install(dir: &Path) -> bool {
+    dir.components().any(|component| {
+        component
+            .as_os_str()
+            .to_string_lossy()
+            .eq_ignore_ascii_case("WindowsApps")
+    })
+}
+
 /// Green, portable install layout: `<root>/bin`, `<root>/data`, `<root>/logs`,
 /// `<root>/Extensions`, `<root>/WWW`.
 ///
 /// `DEVDATAPOD_ROOT` overrides the discovered root for development runs and tests.
+///
+/// An MSIX install lives under `%ProgramFiles%\WindowsApps`, which is read-only. When
+/// packaged, the writable root moves to `%LOCALAPPDATA%\devdatapod` so `data/`, `logs/`,
+/// `Extensions/` and `WWW/` keep working (and still survive app updates).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Paths {
     root: PathBuf,
@@ -31,6 +46,13 @@ impl Paths {
         {
             if let Some(parent) = dir.parent() {
                 dir = parent.to_path_buf();
+            }
+        }
+        if is_packaged_install(&dir) {
+            if let Ok(local) = std::env::var("LOCALAPPDATA") {
+                if !local.is_empty() {
+                    return Paths::at(PathBuf::from(local).join("devdatapod"));
+                }
             }
         }
         Paths::at(dir)
