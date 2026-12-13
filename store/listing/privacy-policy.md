@@ -1,7 +1,7 @@
 # 隐私政策模板 / Privacy Policy template
 
-> **必须托管在公开可访问的 URL**（例如 `https://haigle0127.github.io/devdatapod/privacy.html`
-> 或仓库 GitHub Pages），然后把该 URL 填进 Partner Center 的 Privacy policy URL。
+> **必须托管在公开可访问的 URL**（当前为 `https://www.haigle.cn/devdatapod/privacy.html`），
+> 然后把该 URL 填进 Partner Center 的 Privacy policy URL。
 > 打包的 Win32 / Desktop Bridge 应用即使不收集个人信息，商店也要求提供隐私政策 URL。
 > 下面是一份按 devdatapod 实际行为写的模板；发布前把联系邮箱和 URL 换成你自己的。
 

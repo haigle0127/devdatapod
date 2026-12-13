@@ -45,10 +45,9 @@ powershell -File store\msix\build-msix.ps1
 
 1. **开发者账号**：从 https://storedeveloper.microsoft.com/ 注册（新流程个人/公司均免费，需身份验证）。
 2. **占位应用名**：Partner Center → New product → MSIX → Check availability → Reserve。
-3. **隐私政策 URL**：已用 `docs/` 里的 GitHub Pages 站点托管。仓库 Settings → Pages →
-   Source = Deploy from a branch → `main` / **`/docs`**。公开地址是
-   `https://haigle0127.github.io/devdatapod/privacy.html`，填进 Partner Center 的
-   Privacy policy URL。改政策时只改 `listing/privacy-policy.md`，再跑 `powershell -File docs\build-site.ps1`。
+3. **隐私政策 URL**：已用 `docs/` 里的 GitHub Pages 站点托管（自定义域名），公开地址是
+   `https://www.haigle.cn/devdatapod/privacy.html`，填进 Partner Center 的 Privacy policy URL。
+   改政策时只改 `listing/privacy-policy.md`，再跑 `powershell -File docs\build-site.ps1`。
 4. **身份值**：在 Partner Center → Product management → View app identity details 拿到
    Name / Publisher，传给 `build-msix.ps1` 重新出包。
 

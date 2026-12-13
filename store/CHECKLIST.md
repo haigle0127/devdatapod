@@ -17,7 +17,7 @@
 - [x] 应用已预留：`devdatapod`（Store ID `9PJL59KBHTXC`）
 - [x] Product management → View app identity details 的身份值已写入 `store/msix/identity.json`
 - [x] 隐私政策邮箱已改为你的（`store/listing/privacy-policy.md`）
-- [ ] 仓库 Settings → Pages → Source = `main` / `/docs`，确认 `https://haigle0127.github.io/devdatapod/privacy.html` 能打开
+- [x] GitHub Pages 已配置（main / `/docs`，自定义域名），`https://www.haigle.cn/devdatapod/privacy.html` 已验证可访问
 - [ ] 决定账号类型：个人（你自己的名字）/ 公司（组织名，需额外验证）；账号类型不能互转
 
 ## C. 出包与本地验证

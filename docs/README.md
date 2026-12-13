@@ -14,9 +14,11 @@
 1. 打开仓库 **Settings → Pages**。
 2. **Build and deployment → Source** 选 **Deploy from a branch**。
 3. Branch 选 `main`，文件夹选 **`/docs`**，点 Save。
-4. 等几十秒后访问：
-   - 首页：`https://haigle0127.github.io/devdatapod/`
-   - 隐私政策：`https://haigle0127.github.io/devdatapod/privacy.html`
+4. 已配置自定义域名，正式地址是：
+   - 首页：`https://www.haigle.cn/devdatapod/`
+   - 隐私政策：`https://www.haigle.cn/devdatapod/privacy.html`
+   
+   （对应的 GitHub Pages 默认地址仍可用：`https://haigle0127.github.io/devdatapod/privacy.html`）
 
 把第二个 URL 填进 Partner Center 的 **Privacy policy URL**（Properties 一节）。
 如果改了仓库名或用户名，URL 要相应调整。

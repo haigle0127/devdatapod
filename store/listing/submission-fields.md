@@ -26,7 +26,7 @@
 |---|---|
 | Category | **Developer tools**（若无此项选 **Productivity**） |
 | Subcategory / Secondary category | 可不填 |
-| Privacy policy URL | **必填**（打包的 Win32/Desktop Bridge 应用即使不收集个人信息也必须有）。填 `https://haigle0127.github.io/devdatapod/privacy.html`（仓库 Pages → `/docs`；内容来自 `privacy-policy.md`） |
+| Privacy policy URL | **必填**（打包的 Win32/Desktop Bridge 应用即使不收集个人信息也必须有）。填 `https://www.haigle.cn/devdatapod/privacy.html`（仓库 Pages → `/docs`，自定义域名；内容来自 `privacy-policy.md`） |
 | Website | `https://github.com/haigle0127/devdatapod` |
 | Support contact info | 建议填一个邮箱（GitHub Issues 也可） |
 | Contact details | 公司账号必填 |
