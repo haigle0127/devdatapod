@@ -29,14 +29,14 @@ powershell -File store\msix\build-msix.ps1
 # 产物：dist\msix\DevDataPod-v2.1.0.0-DevDataPod.LocalTest.msix
 ```
 
-提交前用真实身份：
+提交前用真实身份：真实值已写入 `msix/identity.json`，直接跑同一条命令即可（命令行参数仍可临时覆盖）：
 
 ```powershell
-powershell -File store\msix\build-msix.ps1 `
-  -PackageName '<Partner Center 的 Name>' `
-  -Publisher '<Partner Center 的 Publisher>' `
-  -PublisherDisplayName '<发布者显示名>'
+powershell -File store\msix\build-msix.ps1
 ```
+
+应用已在 Partner Center 预留：Store ID `9PJL59KBHTXC`，
+商店链接 https://apps.microsoft.com/detail/9PJL59KBHTXC ，PFN `haigle.devdatapod_k6hce14p5cevr`。
 
 已验证：`cargo build --release -p ddp-app` 通过，`ddp-cli --selftest` **118 passed, 0 failed**，
 `makepri` + `makeappx` 打包成功（42 个文件，SHA256 block map）。

@@ -13,16 +13,16 @@
 
 ## B. 你需要做的（账号与身份）
 
-- [ ] 从 https://storedeveloper.microsoft.com/ 注册开发者账号（新流程免费；个人需证件+自拍，公司需工作账号/企业验证）
-- [ ] Partner Center → Apps and games → New product → **MSIX** → Check availability → **Reserve product name**（建议 `devdatapod`，若被占用换一个唯一名）
-- [ ] Product management → **View app identity details**，记下 **Name** 与 **Publisher**（大小写与标点严格敏感）
+- [x] 开发者账号已注册
+- [x] 应用已预留：`devdatapod`（Store ID `9PJL59KBHTXC`）
+- [x] Product management → View app identity details 的身份值已写入 `store/msix/identity.json`
 - [x] 隐私政策邮箱已改为你的（`store/listing/privacy-policy.md`）
 - [ ] 仓库 Settings → Pages → Source = `main` / `/docs`，确认 `https://haigle0127.github.io/devdatapod/privacy.html` 能打开
 - [ ] 决定账号类型：个人（你自己的名字）/ 公司（组织名，需额外验证）；账号类型不能互转
 
 ## C. 出包与本地验证
 
-- [ ] `powershell -File store\msix\build-msix.ps1 -PackageName '<真实>' -Publisher '<真实>' -PublisherDisplayName '<真实>'`
+- [x] `powershell -File store\msix\build-msix.ps1`（身份取自 `store/msix/identity.json`）
 - [ ] 确认 `dist\msix\*.msix` 生成且大小合理（约几 MB）
 - [ ] 运行 **Windows App Certification Kit**：`C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcertui.exe`，选该 MSIX 跑完整测试并保存报告
 - [ ] 干净机器/虚拟机：安装 → 启动 → 切换四个页面 → 托盘退出 → 卸载；确认 `%LOCALAPPDATA%\devdatapod` 行为正常

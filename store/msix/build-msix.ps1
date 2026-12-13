@@ -10,9 +10,9 @@
 #       -PublisherDisplayName 'Your Name' -Version '2.1.0.0'
 
 param(
-    [string]$PackageName = 'DevDataPod.LocalTest',
-    [string]$Publisher = 'CN=Local Test',
-    [string]$PublisherDisplayName = 'Local Test',
+    [string]$PackageName = '',
+    [string]$Publisher = '',
+    [string]$PublisherDisplayName = '',
     [string]$Version = '',
     [string]$MaxTested = '10.0.26100.0',
     [string]$Configuration = 'release',
@@ -24,8 +24,21 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent (Split-Path -Parent $scriptDir)
 Set-Location $root
+
+# Store identity lives in identity.json (single source of truth). Command-line parameters
+# still override it; without the file we fall back to a sideload-only local identity.
+$identityPath = Join-Path $scriptDir 'identity.json'
+$identity = $null
+if (Test-Path $identityPath) { $identity = Get-Content $identityPath -Raw | ConvertFrom-Json }
+if ([string]::IsNullOrWhiteSpace($PackageName)) { $PackageName = if ($identity) { $identity.PackageName } else { '' } }
+if ([string]::IsNullOrWhiteSpace($Publisher)) { $Publisher = if ($identity) { $identity.Publisher } else { '' } }
+if ([string]::IsNullOrWhiteSpace($PublisherDisplayName)) { $PublisherDisplayName = if ($identity) { $identity.PublisherDisplayName } else { '' } }
+if ([string]::IsNullOrWhiteSpace($PackageName)) { $PackageName = 'DevDataPod.LocalTest' }
+if ([string]::IsNullOrWhiteSpace($Publisher)) { $Publisher = 'CN=Local Test' }
+if ([string]::IsNullOrWhiteSpace($PublisherDisplayName)) { $PublisherDisplayName = 'Local Test' }
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "([0-9.]+)"').Groups[1].Value
