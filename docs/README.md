@@ -4,9 +4,9 @@
 
 | 文件 | 用途 |
 |---|---|
-| `index.html` | 软件介绍首页（功能、截图、下载/源码链接） |
+| `index.html` | 软件介绍首页（功能、下载/源码链接） |
 | `privacy.html` | 隐私政策（中英双语）— **Partner Center 的 Privacy policy URL 填这个页面** |
-| `assets/logo.png`、`assets/screenshot-*.png` | 从 `store/` 复制来的站点图片，保证 Pages 独立可用 |
+| `assets/logo.png` | 站点与页脚品牌图标 |
 | `build-site.ps1` | 从 `store/listing/privacy-policy.md` 重新生成 `privacy.html` |
 
 ## 启用 GitHub Pages
@@ -33,7 +33,7 @@
 
   生成 `docs/privacy.html`，提交即可。不要直接改 `privacy.html`，它会被覆盖。
 
-- **首页文案/截图**：直接编辑 `docs/index.html`；换截图时把新 PNG 覆盖到 `docs/assets/`。
+- **首页文案与界面**：直接编辑 `docs/index.html`。
 
 - **商店文案**在 `store/listing/zh-CN.md` / `en-US.md`，和这里的首页文案互不联动。
 
