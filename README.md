@@ -1,11 +1,13 @@
 # devdatapod
 
 本地开发服务面板：**nginx / MySQL(MariaDB) / Redis 多版本共存、一键启停、端口只绑 127.0.0.1**。
-Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.1.0）；原 Qt6/C++ 实现（v1.0.x）完整归档在
+Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.1.1）；原 Qt6/C++ 实现（v1.0.x）完整归档在
 **`qt` 分支** 供对照。
 
-分发形态是 Inno Setup 安装包；应用本体保持绿色特性：**全相对路径、不写注册表、不写死绝对路径、
-数据全部自包含在安装目录**（`data/`、`logs/`、`WWW/`），卸载即净，拷贝整个目录到别的机器也能直接用。
+分发形态为 Inno Setup 安装包（`DevDataPod-v<版本>-Windows.exe`）与单文件便携版
+（`DevDataPod-v<版本>-Windows-portable.exe`）：**不写注册表（除开机自启）、支持含空格与非 ASCII 路径**。
+安装版按 Windows 规范将程序与数据分离（数据默认在 `%LOCALAPPDATA%\devdatapod`，安装时可选）；
+便携版保持绿色特性，数据自包含在 exe 同级目录（`data/`、`logs/`、`WWW/`），拷贝整个目录即可带走。
 
 ## 功能一览
 
@@ -27,15 +29,15 @@ Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.1.0）；原 Qt6/
 
 发布产物是 Inno Setup 安装包：`DevDataPod-v<版本>-Windows.exe`（见 [Releases](https://github.com/haigle0127/devdatapod/releases)）。
 
-- 双击运行 → 选择安装模式 → **选择安装目录**（默认 `D:\Program Files\devdatapod`，无 D 盘则为
-  `C:\Program Files\devdatapod`）→ 可选桌面快捷方式 → 安装完成可立即启动。
-- 装过 1.0.x 的话直接覆盖升级：自动沿用原安装目录，**数据（`data/`、站点 `WWW/`）保留**，
-  已注册的服务组件原样接管。
-- 卸载：开始菜单 / 系统设置的卸载入口；运行时产生的 `data/`、`logs/`、`WWW/` 属于用户数据，
-  卸载不会删除（绿色特性的另一面：这些数据拷到任何一台机器都能直接接着用）。
-
-> 注意：装到 `C:\Program Files` 时普通用户写不了安装目录下的 `data/`（Windows 权限），
-> 该机器上需要右键「以管理员身份运行」面板；装 D 盘没有此问题。
+- 双击运行 → 选择安装模式 → **选择安装目录**（按 Windows 官方规范：仅当前用户安装默认为
+  `%LOCALAPPDATA%\Programs\devdatapod`，为所有用户安装默认为 `C:\Program Files\devdatapod`）
+  → **选择数据目录**（默认 `%LOCALAPPDATA%\devdatapod`，可改到其他盘）→ 可选桌面快捷方式 → 安装完成可立即启动。
+- 程序与数据分离后，即使装到 `C:\Program Files` 也无需「以管理员身份运行」；安装器会把数据目录
+  写入程序目录下的 `install.ini`（`[Paths] DataRoot`）。
+- 装过 1.0.x 的话直接覆盖升级：自动沿用原安装目录；若旧数据在安装目录下，数据目录默认保持
+  原目录不变，**数据（`data/`、站点 `WWW/`）保留**，已注册的服务组件原样接管。
+- 卸载：开始菜单 / 系统设置的卸载入口；运行时产生的 `data/`、`logs/`、`Extensions/`、`WWW/`
+  属于用户数据，卸载不会删除。
 
 ### 开发者
 
@@ -45,7 +47,7 @@ Windows 先行，本仓库是 **Rust + Dioxus** 重写版（v2.1.0）；原 Qt6/
 # 调试构建 + 118 项自检
 powershell -File scripts/build.ps1
 
-# 发布构建 + 118 项自检 + 出安装包（dist\DevDataPod-v2.1.0-Windows.exe）
+# 发布构建 + 118 项自检 + 出安装包（dist\DevDataPod-v2.1.1-Windows.exe）
 powershell -File scripts/build.ps1 -Release
 
 # 开发运行（DEVDATAPOD_ROOT 指到仓库根，数据落仓库 data/，不进 target/）
@@ -101,7 +103,7 @@ ddp-cli --run redis-3.0.504
 
 | 分支 | 内容 |
 |---|---|
-| `main` | 当前 Rust + Dioxus 实现（v2.1.0） |
+| `main` | 当前 Rust + Dioxus 实现（v2.1.1） |
 | `qt` | 原 Qt6/C++ 实现（v1.0.1），只读归档，供对照行为细节 |
 
 ## 常见问题

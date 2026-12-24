@@ -1,11 +1,11 @@
-﻿; devdatapod 2.1.0 安装包脚本（Inno Setup 6）
+﻿; devdatapod 2.1.1 安装包脚本（Inno Setup 6）
 ; 发布命名约定：Release tag = v<版本>，安装包资产 = DevDataPod-v<版本>-Windows.exe
 ; 便携版资产 = DevDataPod-v<版本>-Windows-portable.exe
 ; 设置页「检查更新」按这个约定从 releases/latest 里抠版本号。
-; 与 1.0.x 共用同一个 AppId，装 2.1.0 会原地升级已安装的 1.0.x/2.0.x（保留其安装目录）。
+; 与 1.0.x 共用同一个 AppId，装 2.1.1 会原地升级已安装的 1.0.x/2.0.x/2.1.0（保留其安装目录）。
 
 #define MyAppName "devdatapod"
-#define MyAppVersion "2.1.0"
+#define MyAppVersion "2.1.1"
 #define MyAppPublisher "devdatapod contributors"
 #define MyAppExeName "devdatapod.exe"
 #define RepoRoot "D:\code\devdatapod"
@@ -15,7 +15,7 @@ AppId={{B8A3F2E1-7C4D-4E5F-9A1B-2C3D4E5F6A7B}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={code:GetDefaultDir}
+DefaultDirName={autopf}\devdatapod
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequiredOverridesAllowed=dialog
@@ -77,16 +77,73 @@ PrivilegesRequiredOverrideAllUsersRecommended=为所有用户安装（推荐）(
 PrivilegesRequiredOverrideCurrentUser=仅为我安装(&M)
 PrivilegesRequiredOverrideCurrentUserRecommended=仅为我安装（推荐）(&M)
 
+[UninstallDelete]
+; 卸载时清掉记录数据位置的 install.ini；用户数据目录（data/Extensions/WWW）保留不删
+Type: files; Name: "{app}\install.ini"
+
 [Code]
-// 默认安装目录：有 D 盘装 D:\Program Files\devdatapod，没有则退回 C:\Program Files。
-// 注意 C:\Program Files 普通用户不可写，面板的数据目录（data/logs）就在安装根下，
-// 那种机器上运行面板需要管理员权限，装完若写数据失败请右键管理员运行。
-function GetDefaultDir(Param: String): String;
+var
+  DataDirPage: TInputDirWizardPage;
+  LastAppDir: String;
+
+// 默认安装目录用 {autopf}\devdatapod 遵循 Windows 官方规范：
+// 仅当前用户安装 -> %LOCALAPPDATA%\Programs\devdatapod；为所有用户安装 -> C:\Program Files\devdatapod。
+// 数据默认放在 %LOCALAPPDATA%\devdatapod，与程序目录分离，装到 Program Files 也无需管理员运行面板。
+procedure InitializeWizard;
 begin
-  if DirExists('D:\') then
-    Result := 'D:\Program Files\devdatapod'
+  DataDirPage := CreateInputDirPage(wpSelectDir,
+    '选择数据目录',
+    '存放配置（data）、日志（logs）、下载的组件（Extensions）和网站文件（WWW）。',
+    '默认放在当前用户的 %LOCALAPPDATA%\devdatapod，与程序目录分离；' + #13#10 +
+    '若 C 盘空间紧张，可点击“浏览”改到 D 盘等其他位置。',
+    False, '');
+  DataDirPage.Add('数据目录：');
+  LastAppDir := WizardDirValue;
+  if DirExists(LastAppDir + '\data') then
+    // 覆盖升级且旧数据在安装目录下：默认沿用原目录，避免升级后找不到已有配置和组件
+    DataDirPage.Values[0] := LastAppDir
   else
-    Result := ExpandConstant('{autopf}\devdatapod');
+    DataDirPage.Values[0] := ExpandConstant('{localappdata}\devdatapod');
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  DataDir: String;
+begin
+  Result := True;
+  if CurPageID = wpSelectDir then
+  begin
+    // 用户改了安装目录时，若数据目录仍在跟着默认安装目录走，则同步更新
+    if SameText(DataDirPage.Values[0], LastAppDir) then
+      DataDirPage.Values[0] := WizardDirValue;
+    LastAppDir := WizardDirValue;
+  end;
+  if CurPageID = DataDirPage.ID then
+  begin
+    DataDir := Trim(DataDirPage.Values[0]);
+    if DataDir = '' then
+    begin
+      MsgBox('请选择数据目录。', mbError, MB_OK);
+      Result := False;
+      exit;
+    end;
+    DataDirPage.Values[0] := DataDir;
+    if DirExists(WizardDirValue + '\data') and (not SameText(DataDir, WizardDirValue)) then
+    begin
+      if MsgBox('检测到安装目录下已有数据（data / Extensions / WWW）。' + #13#10 +
+                '更改数据目录不会自动搬迁旧数据，旧数据仍会保留在原处。是否继续？',
+                mbConfirmation, MB_YESNO) = IDNO then
+        Result := False;
+    end;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    // Inno 按系统 ANSI 写文件，Rust 端读 install.ini 时已兼容 UTF-8 与系统 ANSI（含中文路径）
+    SaveStringToFile(ExpandConstant('{app}\install.ini'),
+      '[Paths]' + #13#10 + 'DataRoot=' + DataDirPage.Values[0] + #13#10, False);
 end;
 
 [Files]

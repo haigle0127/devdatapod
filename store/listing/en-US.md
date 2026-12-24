@@ -68,9 +68,9 @@ local development, nginx, MySQL, MariaDB, Redis, PHP, local server, virtual host
 
 ## What's new in this version
 
-v2.1.0 Store build: Rust + Dioxus rewrite with a four-page UI and tray support; multi-version
-instances with transactional default switching; ports consolidated into 30000-32000 and bound
-to 127.0.0.1 only.
+v2.1.1: Standardized install and data directories. Settings, logs, downloaded components, and
+site files now live directly in `%LOCALAPPDATA%\devdatapod` for easier backup, and the WebView2
+cache is consolidated so upgrades no longer leave extra cache folders behind.
 
 ## Age rating suggestion
 

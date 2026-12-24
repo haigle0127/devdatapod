@@ -26,7 +26,7 @@
 # 本地测试身份即可出包（Store 提交前必须换成真实身份）
 powershell -File store\msix\build-msix.ps1
 
-# 产物：dist\msix\DevDataPod-v2.1.0.0-DevDataPod.LocalTest.msix
+# 产物：dist\msix\DevDataPod-v2.1.1.0-DevDataPod.LocalTest.msix
 ```
 
 提交前用真实身份：真实值已写入 `msix/identity.json`，直接跑同一条命令即可（命令行参数仍可临时覆盖）：
@@ -75,8 +75,11 @@ powershell -File store\msix\build-msix.ps1
 ## 几个必须知道的坑
 
 - **MSIX 安装目录只读**：已修改 `crates/ddp-core/src/paths.rs`，打包运行时（`WindowsApps` 路径下）
-  自动把 `data/`/`logs/`/`WWW/`/`Extensions/` 重定向到 `%LOCALAPPDATA%\devdatapod`。
+  自动把 `data/`/`logs/`/`WWW/`/`Extensions/` 放到 `%LOCALAPPDATA%\devdatapod`。
   不要回退这个改动，否则应用一启动就会因无法写日志/配置而失败。
+- **MSIX 的 AppData 重定向**：清单已声明 `unvirtualizedResources`（Win10 2004+），商店版直接写入真实的
+  `%LOCALAPPDATA%\devdatapod`，与 exe 安装版一致；未声明时 Windows 会重定向到
+  `%LOCALAPPDATA%\Packages\<包名>\LocalCache\Local\devdatapod`（老系统或未声明时自动回退到该私有目录，不影响运行）。
 - **WebView2**：Dioxus 用系统 WebView2；Windows 11 预装，Windows 10 1809+ 多数已装。
   如果目标机器没装，需先装 Evergreen Runtime。在 System requirements 里如实写明。
 - **端口**：服务默认端口 80/3306/6379 可能被本机其他程序占用；面板会写日志并冻结冲突分配，

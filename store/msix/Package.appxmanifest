@@ -67,5 +67,7 @@
     <Capability Name="privateNetworkClientServer" />
     <!-- Required for a packaged Win32 desktop app; justify in certification notes. -->
     <rescap:Capability Name="runFullTrust" />
+    <!-- 关闭 AppData 重定向：直接使用真实的 %LOCALAPPDATA%\devdatapod，而非 Packages\<PFN>\LocalCache -->
+    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>

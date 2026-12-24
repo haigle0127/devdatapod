@@ -277,11 +277,14 @@ fn main() {
     // The engine actor sweeps orphans in the background (run_actor). Doing it here too
     // blocked the window from appearing on cold starts, which is exactly when the sweep
     // is slowest (many processes + antivirus scanning). One sweep is enough.
+    // 固定 WebView2 缓存到数据目录下，避免 Dioxus 默认按 exe 文件名在 %LOCALAPPDATA% 下散落多份缓存
+    let webview_data_dir = paths.data_dir().join("webview2");
     let engine = ddp_core::engine::Engine::spawn(paths);
     let _ = state::ENGINE.set(engine);
     ddp_core::log::info("engine actor started");
 
     let mut config = Config::new()
+        .with_data_directory(webview_data_dir)
         .with_window(
             WindowBuilder::new()
                 .with_title("devdatapod")

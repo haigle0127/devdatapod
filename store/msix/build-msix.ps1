@@ -79,6 +79,7 @@ $exe = Join-Path $root "target\$Configuration\devdatapod.exe"
 if (-not (Test-Path $exe)) { throw "Build output missing: $exe" }
 
 Write-Host '==> assets'
+$global:LASTEXITCODE = 0
 & (Join-Path $root 'store\msix\make-assets.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'asset generation failed' }
 
